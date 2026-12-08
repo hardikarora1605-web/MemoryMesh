@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemoryMesh</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e17;--c1:#121726;--c2:#192038;--bd:#26304d;--tx:#e7ebf7;--mu:#8b96b5;--ac:#7c8cff;--g:#34d399;--gy:#94a3b8;--r:#fb7185;--a:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,#1d2750 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#2a1a4a 0,transparent 55%),var(--bg);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#7c8cff,#c084fc);display:grid;place-items:center;font-size:20px;box-shadow:0 0 24px #7c8cff66}
+h1{margin:0;font-size:22px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--mu);font-size:12px}.sp{flex:1}
+.pill{border:1px solid var(--bd);background:var(--c1);color:var(--mu);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}
+.pill.on{color:var(--g);border-color:#34d39966;box-shadow:0 0 12px #34d39933}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 24px}
+.st{background:var(--c1);border:1px solid var(--bd);border-radius:14px;padding:12px 16px;position:relative;overflow:hidden}
+.st:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k)}
+.st b{font-size:26px;display:block;line-height:1.1}.st span{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+main{display:grid;grid-template-columns:270px 1fr 340px;gap:14px;padding:14px 24px 28px}
+@media(max-width:1100px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+.card{background:linear-gradient(180deg,var(--c2),var(--c1));border:1px solid var(--bd);border-radius:16px;padding:14px;min-width:0;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#0e1322;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;outline:none}
+input:focus,select:focus{border-color:var(--ac)}button{cursor:pointer;transition:.15s}button:hover{border-color:var(--ac);transform:translateY(-1px)}
+.step{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:9px}
+.step i{flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#7c8cff,#c084fc);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#fff}
+.step small{display:block;color:var(--mu);font-size:11px}
+.go{background:linear-gradient(135deg,#6366f1,#a855f7);border:0;font-weight:600;color:#fff;box-shadow:0 6px 20px #6366f155}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+form>*{width:100%;margin-bottom:7px}
+#gw{overflow-x:auto;border-radius:12px;background:#0a0d18;border:1px solid var(--bd);background-image:radial-gradient(#1b2340 1px,transparent 1px);background-size:22px 22px}
+.n{cursor:pointer;animation:in .5s}@keyframes in{from{opacity:0;transform:scale(.85)}}
+.n rect.b{fill:#121830;stroke-width:1.6}.n text{fill:var(--tx);font-size:11px}.n .m{fill:var(--mu)}
+.ACTIVE rect.b{stroke:var(--g);filter:drop-shadow(0 0 8px #34d39955)}.ACTIVE .bar{fill:var(--g)}
+.HISTORICAL rect.b{stroke:var(--gy);stroke-dasharray:5 4;opacity:.6}.HISTORICAL .bar{fill:var(--gy)}
+.DISPUTED rect.b{stroke:var(--r);filter:drop-shadow(0 0 8px #fb718566)}.DISPUTED .bar{fill:var(--r)}
+.AT_RISK rect.b{stroke:var(--a);animation:pl 1.3s infinite}.AT_RISK .bar{fill:var(--a)}
+@keyframes pl{50%{filter:drop-shadow(0 0 14px #fbbf24);stroke-width:3}}
+.sel rect.b{stroke:#fff!important}
+.lg{display:flex;gap:14px;flex-wrap:wrap;color:var(--mu);font-size:12px;margin-top:8px}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--k)}
+.tl{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tl b{min-width:96px;color:#c7d0ff}
+input[type=range]{flex:1;padding:0;accent-color:#8b7bff}
+#log{font:12px/1.55 ui-monospace,Consolas,monospace;height:250px;overflow:auto;background:#070a12;border:1px solid var(--bd);border-radius:10px;padding:10px;color:#b8c2e0}
+#log div{margin-bottom:3px;animation:in .3s}#log .h{color:#fff;margin-top:8px}
+.v{font-weight:700;padding:0 5px;border-radius:5px}.v-SUPERSEDE{background:#94a3b833;color:#cbd5e1}.v-COEXIST,.v-NEW,.v-REFINE{background:#34d39933;color:var(--g)}.v-DISPUTED{background:#fb718533;color:var(--r)}.w{color:var(--a)}
+pre{margin:0;font:11px/1.45 ui-monospace,Consolas,monospace;color:#b8c2e0;white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:700px){.q{grid-template-columns:1fr}}
+.q>div{border-radius:12px;padding:12px;font-size:13px;background:#0a0d18;border:1px solid var(--bd)}
+.q .bad{border-color:#fb718566}.q .good{border-color:#34d39966;box-shadow:0 0 18px #34d39922}
+.q h3{margin:0 0 8px;font-size:13px}.ans{font-size:15px;margin:4px 0}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9}#modal.o{display:grid}
+#modal .card{width:min(440px,92vw);margin:0}
+</style></head><body>
+<header>
+ <div class="logo">🧠</div><div><h1>MemoryMesh</h1><div class="tag">Conflict-aware, bi-temporal long-term memory for AI agents</div></div><div class="sp"></div>
+ <span class="pill" id="pv">Vector: …</span><span class="pill" id="pl" onclick="openM()">LLM: …</span>
+</header>
+<div class="stats">
+ <div class="st" style="--k:var(--g)"><b id="s1">0</b><span>Active truths</span></div>
+ <div class="st" style="--k:var(--gy)"><b id="s2">0</b><span>Historical</span></div>
+ <div class="st" style="--k:var(--r)"><b id="s3">0</b><span>Disputed</span></div>
+ <div class="st" style="--k:var(--a)"><b id="s4">0</b><span>At risk</span></div>
+</div>
+<main>
+<div>
+ <div class="card"><h2>Conflict scenario</h2>
+  <button class="step" onclick="run(0)"><i>1</i><div>Baseline fact<small>Server A runs Python 3.10</small></div></button>
+  <button class="step" onclick="run(1)"><i>2</i><div>Add dependency<small>Billing depends on 3.10</small></div></button>
+  <button class="step" onclick="run(2)"><i>3</i><div>Migration (CI/CD)<small>Supersede + ripple</small></div></button>
+  <button class="step" onclick="run(3)"><i>4</i><div>Staging context<small>Coexist, not overwrite</small></div></button>
+  <button class="step" onclick="run(4)"><i>5</i><div>Intern rumor: 3.8<small>Quarantine low trust</small></div></button>
+  <div class="row"><button class="go" onclick="all()">▶ Run all</button><button onclick="reset()">Reset</button></div></div>
+ <div class="card"><h2>Ingest your own</h2>
+  <form onsubmit="manual(event)"><input id="nl" placeholder="Type a sentence (NL extraction)">
+  <input id="fs" value="Server A" placeholder="subject"><input id="fp" value="runs python" placeholder="predicate"><input id="fo" value="3.11" placeholder="object">
+  <select id="fc"><option>prod</option><option>staging</option></select><select id="fr"></select><input id="fd" type="date" value="2026-03-05"><button class="go">Ingest</button></form></div>
+</div>
+<div>
+ <div class="card"><h2>Memory graph</h2>
+  <div class="tl"><span>⏱ Time travel</span><input type="range" id="sl" min="0" max="80" value="80" oninput="render()"><b id="dl"></b></div>
+  <div id="gw"><svg id="g" height="320"></svg></div>
+  <div class="lg"><span><i style="--k:var(--g)"></i>ACTIVE</span><span><i style="--k:var(--gy)"></i>HISTORICAL</span><span><i style="--k:var(--r)"></i>DISPUTED</span><span><i style="--k:var(--a)"></i>AT_RISK</span><span style="color:var(--a)">╌ depends on</span><span>→ superseded by</span></div></div>
+ <div class="card"><h2>Ask the memory</h2>
+  <div class="row"><input id="qs" style="flex:3" placeholder="Ask anything…" value="What Python version does Server A run?"><button class="go" onclick="ask()">Ask at slider date</button><button onclick="tt()">⏪ Feb 15</button></div>
+  <div class="q"><div class="bad"><h3>❌ Standard vector RAG</h3><div id="rag" style="color:var(--mu)">Ask a question…</div></div><div class="good"><h3>✅ MemoryMesh</h3><div id="mm" style="color:var(--mu)">Ask a question…</div></div></div></div>
+</div>
+<div>
+ <div class="card"><h2>Under the hood</h2><div id="log"></div></div>
+ <div class="card"><h2>Inspector · click a node</h2><pre id="ins">–</pre></div>
+</div>
+</main>
+<div id="modal" onclick="if(event.target==this)closeM()"><div class="card"><h2>Gemini API key</h2>
+ <p style="color:var(--mu);margin:0 0 10px;font-size:13px">Enables LLM extraction and relation labels for any domain. Kept in server memory only. Better: put it in a <code>.env</code> file.</p>
+ <input id="key" type="password" placeholder="AIza..." style="width:100%;margin-bottom:8px"><div class="row"><button class="go" onclick="saveKey()">Save &amp; test</button><button onclick="closeM()">Close</button></div><div id="kmsg" style="margin-top:8px;font-size:13px;color:var(--mu)"></div></div></div>
+<script>
+const $=i=>document.getElementById(i);
+const SC=[
+{s:'Server A',p:'runs python',o:'3.10',ctx:'prod',src:'DevOps Docs',date:'2026-01-10',raw:'Server A runs Python 3.10.'},
+{s:'Billing Service',p:'requires python',o:'3.10',ctx:'prod',src:'DevOps Docs',date:'2026-01-12',raw:'Billing Service depends on Python 3.10 on Server A.',dep:'Server A|runs python'},
+{s:'Server A',p:'runs python',o:'3.12',ctx:'prod',src:'CI/CD Pipeline',date:'2026-03-01',raw:'Server A migrated to Python 3.12.'},
+{s:'Server A',p:'runs python',o:'3.10',ctx:'staging',src:'QA Lead',date:'2026-03-02',raw:'Server A still uses Python 3.10 in the Staging environment.'},
+{s:'Server A',p:'runs python',o:'3.8',ctx:'prod',src:'Intern Slack',date:'2026-03-03',raw:'Pretty sure Server A was downgraded back to Python 3.8.'}];
+let F=[],sel=null;
+const day=d=>Math.round((new Date(d)-new Date('2026-01-01'))/864e5);
+const dOf=k=>new Date(Date.UTC(2026,0,1+ +k)).toISOString().slice(0,10);
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(u,b){const r=await fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json()}
+function paint(t){const x=document.createElement('div');if(t.startsWith('▶'))x.className='h';
+ x.innerHTML=esc(t).replace(/\b(SUPERSEDE|COEXIST|DISPUTED|REFINE|NEW)\b/g,'<span class="v v-$1">$1</span>').replace(/(5 Ripple: [1-9])/,'<span class="w">$1</span>');$('log').appendChild(x);$('log').scrollTop=1e9}
+async function ingest(f){
+ const b={context:f.ctx,source:f.src,date:f.date};
+ const r=await api('/api/ingest',f.s?{...b,s:f.s,p:f.p,o:f.o,raw:f.raw,dep:f.dep}:{...b,text:f.raw});
+ F=r.nodes;r.log.forEach(paint);
+ const k=Math.max(0,day(f.date));$('sl').max=Math.max(80,k);if(!r.result)paint('⚠ Could not understand that sentence. Add a Gemini key, use the fields below, or try: Alice lives in Paris.');else $('nl').value='';if(k>=+$('sl').value||(r.result&&r.result.verdict!='NEW'))$('sl').value=k;
+ render();status()}
+function run(i){return ingest(SC[i])}
+async function all(){await reset();for(const f of SC){await ingest(f);await sleep(900)}}
+async function reset(){await api('/api/reset',{});F=[];sel=null;$('log').innerHTML='';$('ins').textContent='–';$('sl').value=80;render()}
+function manual(e){e.preventDefault();const nl=$('nl').value.trim(),b={ctx:$('fc').value,src:$('fr').value,date:$('fd').value};
+ ingest(nl?{...b,raw:nl}:{...b,s:$('fs').value,p:$('fp').value,o:$('fo').value,raw:`${$('fs').value} ${$('fp').value} ${$('fo').value}.`})}
+function view(n,d){
+ if(n.valid_from>d)return null;
+ if(n.valid_to&&d>=n.valid_to)return 'HISTORICAL';
+ if(n.status=='HISTORICAL')return 'ACTIVE';
+ if(n.status=='AT_RISK'&&d<n.risk_from)return 'ACTIVE';
+ return n.status}
+function render(){
+ $('sl').max=Math.max(80,...F.map(f=>day(f.valid_from)));const d=dOf($('sl').value);$('dl').textContent=d;
+ const lanes=[...new Set(F.map(f=>f.s))],P={},W=150,H=66;
+ F.forEach((f,i)=>P[f.id]={x:24+i*172,y:30+lanes.indexOf(f.s)*125});
+ const svg=$('g');svg.setAttribute('width',Math.max(780,F.length*172+50));svg.setAttribute('height',Math.max(320,lanes.length*125+60));
+ let h=`<defs><marker id="ma" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#fbbf24"/></marker><marker id="mg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#94a3b8"/></marker></defs>`,nd='',c={ACTIVE:0,HISTORICAL:0,DISPUTED:0,AT_RISK:0};
+ const edge=(p,q,col,dash,mk)=>{const r=q.x>=p.x,x1=r?p.x+W:p.x,x2=r?q.x:q.x+W,y1=p.y+H/2,y2=q.y+H/2,o=r?70:-70;
+  h+=`<path d="M${x1} ${y1} C${x1+o} ${y1},${x2-o} ${y2},${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" marker-end="url(#${mk})"/>`};
+ F.forEach(f=>{const st=view(f,d);if(!st)return;c[st]++;const p=P[f.id],o=F.find(x=>x.id==f.superseded_by);
+  f.depends_on.forEach(i=>{const t=F.find(x=>x.id==i);if(t&&view(t,d))edge(p,P[t.id],'#fbbf24','6 4','ma')});
+  if(o&&d>=f.valid_to&&view(o,d))edge(p,P[o.id],'#94a3b8','0','mg');
+  nd+=`<g class="n ${st} ${sel==f.id?'sel':''}" onclick="pick('${f.id}')"><rect class="b" x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="11"/><rect class="bar" x="${p.x}" y="${p.y+10}" width="4" height="${H-20}" rx="2"/><text class="m" x="${p.x+14}" y="${p.y+19}">${f.s}</text><text x="${p.x+14}" y="${p.y+40}" style="font-size:16px;font-weight:700">${f.p.split(' ')[0]} ${f.o}</text><text class="m" x="${p.x+14}" y="${p.y+57}">${f.ctx} · ${f.source.split(' ')[0]} · ${st.toLowerCase()}</text></g>`});
+ svg.innerHTML=h+nd;$('s1').textContent=c.ACTIVE;$('s2').textContent=c.HISTORICAL;$('s3').textContent=c.DISPUTED;$('s4').textContent=c.AT_RISK}
+function pick(id){sel=id;const f=F.find(x=>x.id==id);$('ins').textContent=JSON.stringify(f,null,1);render()}
+async function ask(){
+ const r=await api('/api/ask',{question:$('qs').value,at:dOf($('sl').value)}),m=r.memorymesh,pa=r.parsed;
+ $('rag').innerHTML=r.rag.retrieved.map(h=>`<div>${h.similarity} · ${esc(h.text)}</div>`).join('')+`<div class="ans">→ ${esc(r.rag.answer)}</div>`;
+ let t=m.nl?`<div class="ans">${esc(m.nl)}</div>`:'';
+ if(!m.groups.length)t+=`<div class="ans">${esc(m.message||'Nothing found.')}</div>`;
+ m.groups.forEach(g=>{t+=`<div style="margin-top:6px"><b>${esc(g.s)} · ${esc(g.p)}</b></div>`+(g.current.length?g.current.map(a=>`<div class="ans"><b>${esc(a.value)}</b> <small>(${esc(a.ctx)} · conf ${a.confidence})</small></div>`).join(''):'<div style="color:var(--mu)">no valid fact at this date</div>');
+  if(g.ignored.length)t+=`<div style="color:var(--r)">⛔ Ignored: ${esc(g.ignored.join('; '))}</div>`;
+  if(g.history.length)t+=`<div style="color:var(--mu)">🕘 ${esc(g.history.join('; '))}</div>`});
+ if(m.warnings.length)t+=`<div class="w">⚠ ${esc(m.warnings.join(' | '))}</div>`;
+ t+=`<div style="color:var(--mu);font-size:11px;margin-top:6px">understood: ${esc(pa.s||'?')} / ${esc(pa.p||'all')} · via ${pa.via}</div>`;
+ $('mm').innerHTML=t}
+function tt(){$('sl').value=day('2026-02-15');render();ask()}
+async function status(){const s=await api('/api/status');
+ $('pl').className='pill'+(s.gemini?' on':'');$('pl').textContent=s.gemini?`LLM: Gemini · ${s.model}`:'LLM: rule-based · click to add key';
+ $('pl').title=s.last_error?'Last Gemini error: '+s.last_error+' (fell back to rules)':'';
+ $('pv').textContent='Vector: '+s.vector}
+function openM(){$('modal').classList.add('o')}function closeM(){$('modal').classList.remove('o')}
+async function saveKey(){$('kmsg').textContent='Testing…';const r=await api('/api/config',{key:$('key').value});
+ $('kmsg').style.color=r.ok?'var(--g)':'var(--r)';$('kmsg').textContent=r.ok?'✓ Gemini connected':'✗ '+(r.error||'failed')+' → using rule-based fallback';status()}
+api('/api/sources').then(s=>$('fr').innerHTML=Object.keys(s).map(k=>`<option>${k}</option>`).join(''));
+api('/api/state').then(r=>{F=r.nodes;r.log.forEach(paint);render()});status();render();$('fd').value=new Date().toISOString().slice(0,10);
+</script></body></html>
